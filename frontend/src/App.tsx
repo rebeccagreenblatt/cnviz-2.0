@@ -191,6 +191,7 @@ function App() {
               onControlFiles={handleControlFiles}
               initialChromCount={report?.chromosomes}
               initialPurityPct={report?.purityPct}
+              purityNote={report?.purityNote}
               initialGenesText={report?.genesText}
               allowUploads={!DEMO_ONLY && !report}
             />

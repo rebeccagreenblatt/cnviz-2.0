@@ -41,6 +41,7 @@ interface GenomeViewProps {
   onControlFiles?: (samples: Segment[][]) => void;
   initialChromCount?: number; // report files: ploidy × 23 from the pipeline (default 46)
   initialPurityPct?: number; // report files: tumor purity % from the pipeline (default 100)
+  purityNote?: string | null; // report files: shown instead of the purity box when the data is already purity-corrected
   controlSampleCount?: number; // number of control files loaded (for the "N samples loaded" label)
   initialGenesText?: string; // report files: gene list (CSV/text) from the pipeline, editable by typing
   allowUploads?: boolean; // gene-list CSV and run-control uploads: off on cnviz.com and in report files
@@ -75,6 +76,7 @@ export default function GenomeView({
   onControlFiles,
   initialChromCount = 46,
   initialPurityPct = 100,
+  purityNote = null,
   controlSampleCount = 0,
   initialGenesText = "",
   allowUploads = true,
@@ -783,10 +785,14 @@ export default function GenomeView({
             )}
           </div>
           <div className="control-group">
-            <span className="control-label">Purity</span>
-            <input className="control-input" type="number" value={purityPct} min={1} max={100}
-              onChange={(e) => { const v = parseInt(e.target.value, 10); if (!Number.isNaN(v) && v >= 1 && v <= 100) setPurityPct(v); }} />
-            <span>%</span>
+            {purityNote ? <span>{purityNote}</span> : (
+              <>
+                <span className="control-label">Purity</span>
+                <input className="control-input" type="number" value={purityPct} min={1} max={100}
+                  onChange={(e) => { const v = parseInt(e.target.value, 10); if (!Number.isNaN(v) && v >= 1 && v <= 100) setPurityPct(v); }} />
+                <span>%</span>
+              </>
+            )}
           </div>
           {hasProbeDepth && (
             <ExclusionToggle label="Exclude probes with no coverage" checked={excludeNoCoverage} onChange={setExcludeNoCoverage}

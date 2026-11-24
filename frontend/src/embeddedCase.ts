@@ -15,11 +15,19 @@ interface EmbeddedCase {
   generated: string; // date the report was written
   cnviz_version: string; // version of the template the report was built from
   purity_pct: number;
+  purity_already_applied?: boolean; // --purity-already-applied: log2 values are already corrected; purity can't be changed
+  purity_applied_pct?: number; // the purity that was applied, if given (shown for information only)
   chromosomes: number; // ploidy × 23, as the Chromosomes control uses
   files: { cnr?: EmbeddedFile; cns?: EmbeddedFile; baf?: EmbeddedFile; variants?: EmbeddedFile; controls?: EmbeddedFile[]; genes?: EmbeddedFile };
 }
 
-export interface ReportInfo { name: string; generated: string; version: string; purityPct: number; chromosomes: number; genesText: string }
+export interface ReportInfo { name: string; generated: string; version: string; purityPct: number; purityNote: string | null; chromosomes: number; genesText: string }
+
+/** Text shown in place of the purity box when the log2 values are already purity-corrected; null otherwise. */
+export function purityAppliedNote(applied: boolean | undefined, pct: number | undefined): string | null {
+  if (!applied) return null;
+  return pct === undefined ? "Tumor purity: already applied to the data" : `Tumor purity: ${pct}% (already applied to the data)`;
+}
 
 /** The embedded case, if this page is a report; null for the plain app. */
 export function readEmbeddedCase(): EmbeddedCase | null {
@@ -43,6 +51,11 @@ export async function loadEmbeddedCase(c: EmbeddedCase): Promise<{ loaded: Loade
   ]);
   return {
     loaded: { caseId: c.name, build: c.build, probes, segments, variants: vcfVariants, somaticVariants, controlSamples, skipped },
-    info: { name: c.name, generated: c.generated, version: c.cnviz_version, purityPct: c.purity_pct, chromosomes: c.chromosomes, genesText: c.files.genes?.text ?? "" },
+    info: {
+      name: c.name, generated: c.generated, version: c.cnviz_version,
+      purityPct: c.purity_already_applied ? 100 : c.purity_pct, // already-corrected data is drawn as is
+      purityNote: purityAppliedNote(c.purity_already_applied, c.purity_applied_pct),
+      chromosomes: c.chromosomes, genesText: c.files.genes?.text ?? "",
+    },
   };
 }
