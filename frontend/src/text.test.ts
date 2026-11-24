@@ -21,14 +21,17 @@ describe("report files (embedded case)", () => {
     expect(loaded.segments[0].chromosome).toBe("chr7");
     expect(info).toMatchObject({ name: "S1", purityPct: 60, chromosomes: 69, genesText: "Gene\nEGFR\n" });
     expect(info.purityNote).toBeNull(); // adjustable purity box, as before
+    expect(info.controlPurityPct).toBeUndefined(); // the control band follows the purity box
   });
 
   it("shows read-only purity text and draws the data as is when purity was already applied", async () => {
     const base = { format: "cnviz-case/1" as const, name: "S1", build: "hg38" as const, generated: "2026-11-24", cnviz_version: "2.1.0", chromosomes: 46, files: {} };
     const withPct = await loadEmbeddedCase({ ...base, purity_pct: 60, purity_already_applied: true, purity_applied_pct: 60 });
     expect(withPct.info.purityPct).toBe(100); // never corrected a second time
+    expect(withPct.info.controlPurityPct).toBe(60); // the control band is adjusted for the purity that was applied
     expect(withPct.info.purityNote).toBe("Tumor purity: 60% (already applied to the data)");
     const noPct = await loadEmbeddedCase({ ...base, purity_pct: 100, purity_already_applied: true });
+    expect(noPct.info.controlPurityPct).toBe(100); // purity not given: control band not adjusted
     expect(noPct.info.purityNote).toBe("Tumor purity: already applied to the data");
   });
 });

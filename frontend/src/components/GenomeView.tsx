@@ -42,6 +42,7 @@ interface GenomeViewProps {
   initialChromCount?: number; // report files: ploidy × 23 from the pipeline (default 46)
   initialPurityPct?: number; // report files: tumor purity % from the pipeline (default 100)
   purityNote?: string | null; // report files: shown instead of the purity box when the data is already purity-corrected
+  controlPurityPct?: number; // purity the control band is adjusted for, when it differs from the purity box
   controlSampleCount?: number; // number of control files loaded (for the "N samples loaded" label)
   initialGenesText?: string; // report files: gene list (CSV/text) from the pipeline, editable by typing
   allowUploads?: boolean; // gene-list CSV and run-control uploads: off on cnviz.com and in report files
@@ -77,6 +78,7 @@ export default function GenomeView({
   initialChromCount = 46,
   initialPurityPct = 100,
   purityNote = null,
+  controlPurityPct,
   controlSampleCount = 0,
   initialGenesText = "",
   allowUploads = true,
@@ -313,7 +315,9 @@ export default function GenomeView({
 
   // Control band (95% reference range) — rendered first so it's behind everything.
   // Adjusted for purity (like the case) but never for ploidy: the controls are normal diploid samples.
-  const adjBand = (raw: number) => adjustLog2(raw, 2, purity);
+  // If the case's data is already purity-corrected, the band uses the purity that was applied to it.
+  const bandPurity = controlPurityPct === undefined ? purity : controlPurityPct / 100;
+  const adjBand = (raw: number) => adjustLog2(raw, 2, bandPurity);
   const controlBandCum = useMemo(() => {
     if (!controlBand || controlBand.length === 0) return [];
     return controlBand
@@ -350,7 +354,7 @@ export default function GenomeView({
       name: LAYER.controlMean,
       hoverinfo: "text",
       hovertext: controlBandCum.flatMap((b) => [
-        `<b>Run controls</b><br>mean log2: ${adjBand(b.mean_log2).toFixed(3)}${purity !== 1 ? ` (raw: ${b.mean_log2.toFixed(3)})` : ""}` +
+        `<b>Run controls</b><br>mean log2: ${adjBand(b.mean_log2).toFixed(3)}${bandPurity !== 1 ? ` (raw: ${b.mean_log2.toFixed(3)})` : ""}` +
           `<br>95% reference range: [${adjBand(b.range_lower).toFixed(3)}, ${adjBand(b.range_upper).toFixed(3)}]<br>controls in this region: ${b.n_samples}`,
         "",
         "",

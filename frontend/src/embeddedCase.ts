@@ -21,7 +21,7 @@ interface EmbeddedCase {
   files: { cnr?: EmbeddedFile; cns?: EmbeddedFile; baf?: EmbeddedFile; variants?: EmbeddedFile; controls?: EmbeddedFile[]; genes?: EmbeddedFile };
 }
 
-export interface ReportInfo { name: string; generated: string; version: string; purityPct: number; purityNote: string | null; chromosomes: number; genesText: string }
+export interface ReportInfo { name: string; generated: string; version: string; purityPct: number; purityNote: string | null; controlPurityPct?: number; chromosomes: number; genesText: string }
 
 /** Text shown in place of the purity box when the log2 values are already purity-corrected; null otherwise. */
 export function purityAppliedNote(applied: boolean | undefined, pct: number | undefined): string | null {
@@ -55,6 +55,9 @@ export async function loadEmbeddedCase(c: EmbeddedCase): Promise<{ loaded: Loade
       name: c.name, generated: c.generated, version: c.cnviz_version,
       purityPct: c.purity_already_applied ? 100 : c.purity_pct, // already-corrected data is drawn as is
       purityNote: purityAppliedNote(c.purity_already_applied, c.purity_applied_pct),
+      // The controls are not pre-corrected, so their band is adjusted for the purity that was applied to the case
+      // (if given; otherwise not at all). Undefined: the band follows the purity box.
+      controlPurityPct: c.purity_already_applied ? c.purity_applied_pct ?? 100 : undefined,
       chromosomes: c.chromosomes, genesText: c.files.genes?.text ?? "",
     },
   };

@@ -192,6 +192,7 @@ function App() {
               initialChromCount={report?.chromosomes}
               initialPurityPct={report?.purityPct}
               purityNote={report?.purityNote}
+              controlPurityPct={report?.controlPurityPct}
               initialGenesText={report?.genesText}
               allowUploads={!DEMO_ONLY && !report}
             />
