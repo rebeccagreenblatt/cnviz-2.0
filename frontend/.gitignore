@@ -25,3 +25,4 @@ dist-ssr
 
 # Offline single-file build output (attach to releases, never commit)
 dist-offline
+dist-library

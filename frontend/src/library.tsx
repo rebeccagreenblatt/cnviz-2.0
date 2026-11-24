@@ -1,3 +1,4 @@
+import { restoreHostPlotly } from "./hostPlotly"; // must stay first
 import { StrictMode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import EmbeddedCaseView from "./components/EmbeddedCaseView";
@@ -13,6 +14,8 @@ import appCss from "./App.css?inline";
  * Nothing is fetched or stored; the host page supplies the data.
  */
 export const version = __CNVIZ_VERSION__;
+
+restoreHostPlotly();
 
 const mounted = new WeakMap<HTMLElement, Root>();
 

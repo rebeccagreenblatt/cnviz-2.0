@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "build:offline": "tsc -b && vite build --mode offline && node scripts/inline-offline.mjs",
+    "build:library": "tsc -b && vite build --mode library && node scripts/check-library.mjs",
     "test": "vitest run"
   },
   "dependencies": {
