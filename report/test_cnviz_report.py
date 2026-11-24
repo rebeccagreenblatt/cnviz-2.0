@@ -105,6 +105,29 @@ class ReportScriptTest(unittest.TestCase):
         self.assertEqual((case["purity_pct"], case["chromosomes"]), (60, 69))
         self.assertEqual(case["files"]["genes"]["text"], "Gene\nEGFR\nCDKN2A\n")
 
+    def test_purity_already_applied_with_a_percent(self):
+        r = self.run_script("--cns", self.cns, "--purity-already-applied", "60", "--expect-sha256", self.sha)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        _, _, case = self.case()
+        self.assertEqual(case["purity_pct"], 100)  # the data is drawn as is
+        self.assertIs(case["purity_already_applied"], True)
+        self.assertEqual(case["purity_applied_pct"], 60)
+
+    def test_purity_already_applied_without_a_percent(self):
+        r = self.run_script("--cns", self.cns, "--purity-already-applied", "--expect-sha256", self.sha)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        _, _, case = self.case()
+        self.assertEqual(case["purity_pct"], 100)
+        self.assertIs(case["purity_already_applied"], True)
+        self.assertNotIn("purity_applied_pct", case)
+
+    def test_purity_already_applied_is_absent_by_default(self):
+        for args in ([], ["--purity", "60"]):
+            self.run_script("--cns", self.cns, "--expect-sha256", self.sha, *args)
+            _, _, case = self.case()
+            self.assertNotIn("purity_already_applied", case)
+            self.assertNotIn("purity_applied_pct", case)
+
     def test_ploidy_that_is_not_a_whole_chromosome_count_is_rounded_with_a_note(self):
         r = self.run_script("--cns", self.cns, "--ploidy", "2.5", "--expect-sha256", self.sha)
         self.assertEqual(r.returncode, 0, r.stderr)
@@ -129,6 +152,29 @@ class ReportScriptTest(unittest.TestCase):
     def test_rejects_purity_outside_1_to_100(self):
         r = self.run_script("--cns", self.cns, "--purity", "0", "--expect-sha256", self.sha)
         self.assertNotEqual(r.returncode, 0)
+
+    def test_rejects_purity_together_with_purity_already_applied(self):
+        for purity in ("60", "100"):
+            r = self.run_script("--cns", self.cns, "--purity", purity, "--purity-already-applied", "60", "--expect-sha256", self.sha)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn("not both", r.stderr)
+            self.assertFalse(os.path.exists(self.out))
+
+    def test_rejects_purity_already_applied_outside_1_to_100(self):
+        for pct in ("0", "101", "0.6", "nan"):
+            r = self.run_script("--cns", self.cns, "--purity-already-applied", pct, "--expect-sha256", self.sha)
+            self.assertNotEqual(r.returncode, 0, pct)
+            self.assertIn("between 1 and 100", r.stderr)
+
+    def test_purity_already_applied_needs_a_2_1_0_template(self):
+        for version, ok in (("2.0.0", False), ("2.1.0-beta", False), ("2.1.0", True), ("2.10.0", True), ("3.0.0", True)):
+            html = TEMPLATE.replace("9.9.9", version)
+            template = self.path(f"cnviz-{version}.html", html)
+            sha = hashlib.sha256(html.encode()).hexdigest()
+            r = self.run_script("--cns", self.cns, "--purity-already-applied", "60", "--expect-sha256", sha, template=template)
+            self.assertEqual(r.returncode == 0, ok, f"{version}: {r.stderr}")
+            if not ok:
+                self.assertIn("2.1.0 or newer", r.stderr)
 
     def test_refuses_to_use_a_report_as_a_template(self):
         self.run_script("--cns", self.cns, "--expect-sha256", self.sha)

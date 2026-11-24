@@ -24,6 +24,8 @@ import re
 import sys
 
 FORMAT = "cnviz-case/1"
+# First viewer that understands --purity-already-applied. Older ones would ignore it and show an adjustable purity box.
+PURITY_APPLIED_MIN_VERSION = (2, 1, 0)
 
 
 def fail(msg):
@@ -39,6 +41,12 @@ def read_text(path):
         return raw.decode("utf-8")
     except UnicodeDecodeError:
         return raw.decode("latin-1")
+
+
+def version_tuple(version):
+    """(2, 1, 0) for "2.1.0"; None if the version isn't three plain numbers."""
+    m = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", version)
+    return tuple(int(x) for x in m.groups()) if m else None
 
 
 def embedded_file(path):
@@ -99,14 +107,24 @@ def main():
     p.add_argument("--controls", nargs="+", default=[], help="run control segment files (.cns)")
     p.add_argument("--genes", help="genes to highlight, e.g. the genes your lab reports CNVs for (.csv or .txt; comma, tab or line separated)")
     p.add_argument("--name", help="case name shown in the report (default: the .cnr/.cns file name)")
-    p.add_argument("--purity", type=float, default=100, help="tumor purity, percent (default 100)")
+    p.add_argument("--purity", type=float, help="tumor purity, percent (default 100)")
+    p.add_argument("--purity-already-applied", nargs="?", const=True, type=float, metavar="PCT",
+                   help="the log2 values are already corrected for tumor purity: the report shows this instead of an "
+                        "adjustable purity. PCT (optional) is the purity that was applied, shown for information only")
     p.add_argument("--ploidy", type=float, default=2, help="tumor ploidy (default 2)")
     p.add_argument("-o", "--output", required=True, help="report file to write (.html)")
     a = p.parse_args()
 
     if not a.cnr and not a.cns:
         fail("give at least --cnr or --cns")
-    if not 1 <= a.purity <= 100:
+    already_applied = a.purity_already_applied is not None
+    applied_pct = None if a.purity_already_applied is True else a.purity_already_applied
+    if already_applied and a.purity is not None:
+        fail("use either --purity (CNViz corrects for it) or --purity-already-applied (the data is already corrected), not both")
+    if applied_pct is not None and not 1 <= applied_pct <= 100:
+        fail("--purity-already-applied must be between 1 and 100 (percent)")
+    purity = 100 if a.purity is None else a.purity  # already-corrected data is drawn as is, i.e. at 100%
+    if not 1 <= purity <= 100:
         fail("--purity must be between 1 and 100 (percent)")
     if a.ploidy <= 0:
         fail("--ploidy must be greater than 0")
@@ -115,9 +133,12 @@ def main():
 
     html, version, template_sha = verify_template(a.template, a.expect_sha256, a.template_sha256 or a.template + ".sha256")
 
+    if already_applied and (version_tuple(version) or (0,)) < PURITY_APPLIED_MIN_VERSION:
+        fail(f"--purity-already-applied needs a CNViz 2.1.0 or newer template (this one is {version})")
+
     # The app's ploidy control is a chromosome count (ploidy × 23); purity is a whole percent
     chromosomes = max(1, round(a.ploidy * 23))
-    purity_pct = round(a.purity)
+    purity_pct = round(purity)
     if chromosomes != a.ploidy * 23:
         print(f"cnviz_report: ploidy {a.ploidy} shown as {chromosomes} chromosomes (ploidy {chromosomes / 23:.2f})", file=sys.stderr)
 
@@ -141,6 +162,10 @@ def main():
         "chromosomes": chromosomes,
         "files": files,
     }
+    if already_applied:
+        case["purity_already_applied"] = True
+        if applied_pct is not None:
+            case["purity_applied_pct"] = round(applied_pct)
     # Every <, > and & is written as a JSON \u escape, so no file content can end the data block early or put the
     # HTML parser into a special state (e.g. "<!--<script"). JSON.parse turns the escapes back into the characters.
     payload = (json.dumps(case, ensure_ascii=False, separators=(",", ":"))
