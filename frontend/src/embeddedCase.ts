@@ -7,8 +7,8 @@ import type { Build, LoadedCase, Probe, Segment, SkippedRows, SomaticVariant, Vc
  * hash-locked Content-Security-Policy still allows only the reviewed app code to run).
  * The embedded files go through the same parsers as uploaded files.
  */
-interface EmbeddedFile { name: string; text: string }
-interface EmbeddedCase {
+export interface EmbeddedFile { name: string; text: string }
+export interface EmbeddedCase {
   format: "cnviz-case/1";
   name: string;
   build: Build;
