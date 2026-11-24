@@ -15,6 +15,7 @@ import unittest
 SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cnviz_report.py")
 TEMPLATE = "<!doctype html><html><head><title>CNViz 9.9.9 (offline)</title></head><body><div id=\"root\"></div></body></html>"
 CNS = "chromosome\tstart\tend\tgene\tlog2\tdepth\tprobes\tweight\nchr7\t0\t1000\t-\t1.2\t300\t5\t4\n"
+CNR = "chromosome\tstart\tend\tgene\tdepth\tlog2\tweight\nchr7\t0\t100\tEGFR\t300\t1.2\t0.9\n"
 
 
 class ReportScriptTest(unittest.TestCase):
@@ -24,6 +25,7 @@ class ReportScriptTest(unittest.TestCase):
         self.sha = hashlib.sha256(TEMPLATE.encode()).hexdigest()
         self.path("cnviz-9.9.9.html.sha256", f"{self.sha}  cnviz-9.9.9.html\n")
         self.cns = self.path("S1.cns", CNS)
+        self.cnr = self.path("S1.cnr", CNR)
         self.out = os.path.join(self.dir.name, "report.html")
 
     def tearDown(self):
@@ -106,7 +108,7 @@ class ReportScriptTest(unittest.TestCase):
         self.assertEqual(case["files"]["genes"]["text"], "Gene\nEGFR\nCDKN2A\n")
 
     def test_purity_already_applied_with_a_percent(self):
-        r = self.run_script("--cns", self.cns, "--purity-already-applied", "60", "--expect-sha256", self.sha)
+        r = self.run_script("--cnr", self.cnr, "--cns", self.cns, "--purity-already-applied", "60", "--expect-sha256", self.sha)
         self.assertEqual(r.returncode, 0, r.stderr)
         _, _, case = self.case()
         self.assertEqual(case["purity_pct"], 100)  # the data is drawn as is
@@ -114,7 +116,7 @@ class ReportScriptTest(unittest.TestCase):
         self.assertEqual(case["purity_applied_pct"], 60)
 
     def test_purity_already_applied_without_a_percent(self):
-        r = self.run_script("--cns", self.cns, "--purity-already-applied", "--expect-sha256", self.sha)
+        r = self.run_script("--cnr", self.cnr, "--cns", self.cns, "--purity-already-applied", "--expect-sha256", self.sha)
         self.assertEqual(r.returncode, 0, r.stderr)
         _, _, case = self.case()
         self.assertEqual(case["purity_pct"], 100)
@@ -153,16 +155,21 @@ class ReportScriptTest(unittest.TestCase):
         r = self.run_script("--cns", self.cns, "--purity", "0", "--expect-sha256", self.sha)
         self.assertNotEqual(r.returncode, 0)
 
+    def test_purity_already_applied_requires_a_cnr(self):
+        r = self.run_script("--cns", self.cns, "--purity-already-applied", "60", "--expect-sha256", self.sha)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("needs the purity-adjusted .cnr", r.stderr)
+
     def test_rejects_purity_together_with_purity_already_applied(self):
         for purity in ("60", "100"):
-            r = self.run_script("--cns", self.cns, "--purity", purity, "--purity-already-applied", "60", "--expect-sha256", self.sha)
+            r = self.run_script("--cnr", self.cnr, "--cns", self.cns, "--purity", purity, "--purity-already-applied", "60", "--expect-sha256", self.sha)
             self.assertNotEqual(r.returncode, 0)
             self.assertIn("not both", r.stderr)
             self.assertFalse(os.path.exists(self.out))
 
     def test_rejects_purity_already_applied_outside_1_to_100(self):
         for pct in ("0", "101", "0.6", "nan"):
-            r = self.run_script("--cns", self.cns, "--purity-already-applied", pct, "--expect-sha256", self.sha)
+            r = self.run_script("--cnr", self.cnr, "--cns", self.cns, "--purity-already-applied", pct, "--expect-sha256", self.sha)
             self.assertNotEqual(r.returncode, 0, pct)
             self.assertIn("between 1 and 100", r.stderr)
 
@@ -171,7 +178,7 @@ class ReportScriptTest(unittest.TestCase):
             html = TEMPLATE.replace("9.9.9", version)
             template = self.path(f"cnviz-{version}.html", html)
             sha = hashlib.sha256(html.encode()).hexdigest()
-            r = self.run_script("--cns", self.cns, "--purity-already-applied", "60", "--expect-sha256", sha, template=template)
+            r = self.run_script("--cnr", self.cnr, "--cns", self.cns, "--purity-already-applied", "60", "--expect-sha256", sha, template=template)
             self.assertEqual(r.returncode == 0, ok, f"{version}: {r.stderr}")
             if not ok:
                 self.assertIn("2.1.0 or newer", r.stderr)

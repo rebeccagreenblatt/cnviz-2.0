@@ -109,8 +109,9 @@ def main():
     p.add_argument("--name", help="case name shown in the report (default: the .cnr/.cns file name)")
     p.add_argument("--purity", type=float, help="tumor purity, percent (default 100)")
     p.add_argument("--purity-already-applied", nargs="?", const=True, type=float, metavar="PCT",
-                   help="the log2 values are already corrected for tumor purity: the report shows this instead of an "
-                        "adjustable purity. PCT (optional) is the purity that was applied, shown for information only")
+                   help="the log2 values are already corrected for tumor purity (requires the purity-adjusted .cnr; a .cns, "
+                        "if given, must be adjusted too): the report shows this instead of an "
+                        "adjustable purity. PCT (optional) is the purity that was applied, shown in the report and used to adjust the run controls' reference range")
     p.add_argument("--ploidy", type=float, default=2, help="tumor ploidy (default 2)")
     p.add_argument("-o", "--output", required=True, help="report file to write (.html)")
     a = p.parse_args()
@@ -121,6 +122,8 @@ def main():
     applied_pct = None if a.purity_already_applied is True else a.purity_already_applied
     if already_applied and a.purity is not None:
         fail("use either --purity (CNViz corrects for it) or --purity-already-applied (the data is already corrected), not both")
+    if already_applied and not a.cnr:
+        fail("--purity-already-applied needs the purity-adjusted .cnr (--cnr)")
     if applied_pct is not None and not 1 <= applied_pct <= 100:
         fail("--purity-already-applied must be between 1 and 100 (percent)")
     purity = 100 if a.purity is None else a.purity  # already-corrected data is drawn as is, i.e. at 100%

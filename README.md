@@ -48,6 +48,11 @@ Requires Python 3.8 or later (nothing else to install).
      `.cns` files; `--genes` is the genes your lab reports CNVs for (often a subset of the panel), highlighted in
      every report; `--purity` defaults to 100 and `--ploidy` to 2; `--name` defaults to the file name.
      Any input can be gzipped.
+   - **If your log2 values are already corrected for tumor purity:** use `--purity-already-applied 60` instead of
+     `--purity`. You must give the purity-adjusted `.cnr`, and if you also give a `.cns`, it must be purity-adjusted
+     too. CNViz cannot check this. The report shows the purity as text that can't be edited, and does not correct the
+     data again. The number is optional. If you give it, the run controls' reference range is adjusted to the same
+     purity; if you don't, the range is not adjusted. Requires CNViz 2.1.0 or newer.
 
    `python3 cnviz_report.py --help` lists every option. Input formats are [below](#input-files). A report contains
    the case's data, so store it wherever your lab keeps case results.
