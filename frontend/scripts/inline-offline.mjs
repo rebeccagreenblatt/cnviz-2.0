@@ -6,6 +6,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { noticesText } from "./notices.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url)); // handles spaces and other special characters in paths
 const out = join(root, "dist-offline");
@@ -53,6 +54,12 @@ html = html.replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, `<meta h
 html = html.replace(/<title>[^<]*<\/title>/, `<title>CNViz ${version} (offline)</title>`);
 
 if (/<(script|link)[^>]*\s(src|href)="(?!data:)[^"]+"/.test(html)) fail("a reference to an external file remains");
+
+// License notices of the software inside (see notices.mjs), as a comment after the doctype
+const notices = noticesText(version);
+if (/<!--|--!?>/.test(notices)) fail("a license text would end the HTML comment early");
+if (!/^<!doctype html>\s*/i.test(html)) fail("index.html does not start with <!doctype html>");
+html = html.replace(/^<!doctype html>\s*/i, (d) => `${d.trim()}\n<!--\n${notices}\n-->\n`);
 
 const name = `cnviz-${version}.html`;
 for (const f of readdirSync(out)) rmSync(join(out, f), { recursive: true });
