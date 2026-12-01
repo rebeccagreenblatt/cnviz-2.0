@@ -26,7 +26,12 @@ export function mount(element: HTMLElement, options: CnvizOptions): { unmount: (
 
   let embedded: EmbeddedCase | null = null;
   let error: string | null = null;
-  try { embedded = optionsToCase(options, version); } catch (e) { error = e instanceof Error ? e.message : String(e); }
+  if (!evalAllowed()) {
+    // Without this check Plotly shows "WebGL is not supported by your browser", which sends people the wrong way
+    error = "this page's Content-Security-Policy blocks 'unsafe-eval', which CNViz's plots need (see the CNViz README)";
+  } else {
+    try { embedded = optionsToCase(options, version); } catch (e) { error = e instanceof Error ? e.message : String(e); }
+  }
 
   const root = createRoot(element);
   mounted.set(element, root);
@@ -48,13 +53,26 @@ export function mount(element: HTMLElement, options: CnvizOptions): { unmount: (
   };
 }
 
+/** Plotly's fast (WebGL) plots compile code at run time, which a Content-Security-Policy without 'unsafe-eval' blocks. */
+function evalAllowed(): boolean {
+  try {
+    return new Function("return true")() === true;
+  } catch {
+    return false;
+  }
+}
+
 /** CNViz's styles, limited to CNViz's own element so they can't change the page around it. Added to the page once. */
 function addStyles() {
   if (document.getElementById("cnviz-styles")) return;
   const style = document.createElement("style");
   style.id = "cnviz-styles";
+  // The host app's own styles (e.g. for every input, button or table) are undone inside CNViz's element: elements go
+  // back to the browser's defaults, then get CNViz's styles. Plots are left to Plotly's own styles.
   style.textContent = `.cnviz-embed {
-  font-family: "Inter", system-ui, -apple-system, sans-serif; background: #fff; color: #1a1a1a; text-align: left;
+  font: 400 16px/normal "Inter", system-ui, -apple-system, sans-serif; background: #fff; color: #1a1a1a;
+  text-align: left; text-transform: none; letter-spacing: normal; word-spacing: normal;
+  :where(:not(svg, svg *, .js-plotly-plot, .js-plotly-plot *)) { all: revert; }
   :where(*) { box-sizing: border-box; margin: 0; padding: 0; }
 ${appCss}
 }`;

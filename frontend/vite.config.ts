@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import type { Plugin } from 'vite'
 
 const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'))
 
@@ -9,6 +10,17 @@ const { version } = JSON.parse(readFileSync(new URL('./package.json', import.met
 //   npm run build:offline  → dist-offline/  one self-contained HTML file for labs to host or open locally
 //                                           (no network access; see scripts/inline-offline.mjs)
 //   npm run build:library  → dist-library/  one JavaScript file to show CNViz inside another app (src/library.tsx)
+// Library build: CNViz's sizes are in rem (relative to the page's base font size). Inside another app that base can be
+// anything (many apps use 10px), so the library uses fixed pixels instead: 1rem = 16px, the browser default.
+const remToPx: Plugin = {
+  name: 'cnviz-rem-to-px',
+  enforce: 'pre',
+  transform(code, id) {
+    if (!/[\\/]src[\\/][^?]*\.(tsx?|css)(\?|$)/.test(id)) return null
+    return code.replace(/(?<![\w.])(\d*\.?\d+)rem\b/g, (_, n) => `${+(Number(n) * 16).toFixed(2)}px`)
+  },
+}
+
 export default defineConfig(({ mode }) => {
   const offline = mode === 'offline'
   const library = mode === 'library'
@@ -20,7 +32,7 @@ export default defineConfig(({ mode }) => {
       // Library builds don't get this replaced automatically, and browsers have no `process`
       ...(library ? { 'process.env.NODE_ENV': JSON.stringify('production') } : {}),
     },
-    plugins: [react()],
+    plugins: library ? [remToPx, react()] : [react()],
     publicDir: library ? false : 'public', // the demo files and favicon are not part of the library
     build: library ? {
       outDir: 'dist-library',

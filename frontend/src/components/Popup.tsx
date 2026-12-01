@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import type { Gene } from "../types";
 
 interface PopupProps {
@@ -8,9 +9,15 @@ interface PopupProps {
   onClose: () => void;
 }
 
+/**
+ * Drawn at page level (a portal on document.body): placed at the click's position on screen, it would land in the
+ * wrong spot inside a container that is moved or scaled with CSS, as some apps that use the library do. The
+ * "cnviz-embed" class gives it the library's styles there; it has no effect in the CNViz app or reports.
+ */
 export default function Popup({ popup, selectedGene, genesByName, onGeneSelect, onClose }: PopupProps) {
-  return (
+  return createPortal(
     <div
+      className="cnviz-embed"
       style={{
         position: "fixed",
         left: popup.x + 12,
@@ -43,6 +50,7 @@ export default function Popup({ popup, selectedGene, genesByName, onGeneSelect, 
           {"Open gene view →"}
         </div>
       )}
-    </div>
+    </div>,
+    document.body,
   );
 }
