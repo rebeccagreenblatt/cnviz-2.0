@@ -46,6 +46,13 @@ case result.
   Pin the checksum from the release page in your pipeline configuration. A `.sha256` file stored next to the
   template only detects corruption, since anyone able to replace the template could replace it too.
 
+## The JavaScript library
+
+`cnviz-2.1.0.js` runs inside your own web app, so your app's page and its security settings apply, not the
+policies above. The library itself makes no network connections and stores nothing: it shows the data your app
+passes to it. Its one link, "About CNViz", opens cnviz.com only when clicked and sends no case data. See the README
+for the settings it needs.
+
 ## Known limits
 
 - **A modified copy of CNViz** could disable all of the above. The protection is verifying what you install

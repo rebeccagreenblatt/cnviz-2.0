@@ -14,6 +14,9 @@ There are two ways to use it, both built from the same single HTML file:
 - **Report file (recommended):** your bioinformatics pipeline runs `report/cnviz_report.py` to generate one interactive HTML file per case. Pathologists open the report (with the case data preloaded).
 - **Offline viewer:** an interactive html file hosted on a shared drive or internal web server; users load a case's files by hand.
 
+Labs with their own web app for reviewing cases can also show CNViz inside it: see
+[Showing CNViz in your own web app](#showing-cnviz-in-your-own-web-app).
+
 Download the files from the [latest release](https://github.com/rebeccagreenblatt/cnviz-2.0/releases).
 To be notified of new releases, click **Watch → Custom → Releases** at the top of this page.
 
@@ -66,6 +69,54 @@ Requires Python 3.8 or later (nothing else to install).
    block opening HTML files from network drives).
 3. Users open it in Chrome, Edge or Firefox and load a case's files.
 
+## Showing CNViz in your own web app
+
+For labs with their own case-review web app: `cnviz-2.1.0.js` from the release shows one case inside a page of
+your app, with the data your app already has. It's the same viewer as the report files, without the CNViz header,
+About page or file upload.
+
+1. Download `cnviz-2.1.0.js` from the latest release and verify it the same way as the HTML file
+   (see [Verifying a release](#verifying-a-release)). It has everything it needs built in (Plotly included), so put it
+   with your app's own files.
+2. Show a case in any element of your page:
+
+   ```js
+   import * as CNViz from "./cnviz-2.1.0.js";
+
+   const view = CNViz.mount(document.getElementById("cnviz"), {
+     build: "hg38",
+     name: "S1",
+     cnr: cnrText,      // the .cnr file's text
+     cns: cnsRows,      // or JSON rows: [{ chromosome: "chr7", start: 55019016, end: 55211628, log2: 2.1 }, ...]
+     purity: 60,
+   });
+
+   view.unmount();      // removes CNViz from the page
+   ```
+
+   Each file can be the file's text or an array of rows, with the column names listed under
+   [Input files](#input-files) (in any order, upper or lower case). Calling `mount` again on the same element replaces
+   the case. If the data can't be read, a message appears in the element.
+
+| Option | Same as the report script's | Value |
+|---|---|---|
+| `build` (required) | `--build` | `"hg19"` or `"hg38"` |
+| `cnr`, `cns` (at least one) | `--cnr`, `--cns` | text or rows |
+| `baf` | `--baf` | VCF text, or text or rows with MAF counts (t_ref_count, t_alt_count) or a baf column |
+| `variants` | `--variants` | MAF text or rows |
+| `controls` | `--controls` | a list, one entry (text or rows) per control |
+| `genes` | `--genes` | a list of gene names, or text |
+| `name` | `--name` | case name shown in the case bar |
+| `purity`, `ploidy` | `--purity`, `--ploidy` | number (default 100 and 2) |
+| `purityAlreadyApplied` | `--purity-already-applied` | `true`, or the purity that was applied, e.g. `60` |
+
+- **Data:** CNViz only shows what your app passes to it. It loads nothing itself and stores nothing.
+- **Your page's security settings:** if your app sets a Content-Security-Policy, CNViz needs `script-src 'unsafe-eval'`
+  (Plotly's plots), `style-src 'unsafe-inline'` and `img-src data: blob:`. If `'unsafe-eval'` is blocked, CNViz says
+  so in place of the plots.
+- **Looks:** CNViz's styles apply only inside its element, and your app's general styles (for all buttons, tables
+  and so on) don't change CNViz.
+
 ## Input files
 
 CNViz reads CNVkit's `.cnr` (bins) and `.cns` (segments) format. Using a different CNV caller? Convert its output to
@@ -91,9 +142,10 @@ these columns, and CNViz will display it the same way.
 
 Before installing a release, check that it's genuine:
 
-- **Checksum:** `shasum -a 256 cnviz-2.0.0.html` must match the checksum on the release page.
+- **Checksum:** `shasum -a 256 cnviz-2.0.0.html` must match the checksum on the release page (the same for
+  `cnviz-2.1.0.js` and its own checksum).
 - **Built by GitHub from this source:** `gh attestation verify cnviz-2.0.0.html --repo rebeccagreenblatt/cnviz-2.0`
-  confirms GitHub's automated build produced this exact file from the published code.
+  (or `cnviz-2.1.0.js`) confirms GitHub's automated build produced this exact file from the published code.
 
 You can also build it from source yourself: see [BUILDING.md](BUILDING.md).
 
