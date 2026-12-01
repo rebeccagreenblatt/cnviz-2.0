@@ -50,8 +50,8 @@ case result.
 
 `cnviz-2.1.0.js` runs inside your own web app, so your app's page and its security settings apply, not the
 policies above. The library itself makes no network connections and stores nothing: it shows the data your app
-passes to it. Its two links, "About CNViz" (cnviz.com) and the Plotly logo in the plot toolbar (plotly.com), open
-only when clicked and send no case data. See the README for the settings it needs.
+passes to it. Its one link, "About CNViz", opens cnviz.com only when clicked and sends no case data. See the README
+for the settings it needs.
 
 ## Known limits
 

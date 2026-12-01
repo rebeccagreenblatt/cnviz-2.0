@@ -17,7 +17,8 @@ There are two ways to use it, both built from the same single HTML file:
 Labs with their own web app for reviewing cases can also show CNViz inside it: see
 [Showing CNViz in your own web app](#showing-cnviz-in-your-own-web-app).
 
-Download the files from the [latest release](https://github.com/rebeccagreenblatt/cnviz-2.0/releases).
+Download the files from the [latest release](https://github.com/rebeccagreenblatt/cnviz-2.0/releases) (what's new:
+[CHANGELOG.md](CHANGELOG.md)).
 To be notified of new releases, click **Watch → Custom → Releases** at the top of this page.
 
 ## Making a report file

@@ -107,7 +107,7 @@ jobs:
           lib="cnviz-$VERSION.js"
           libsum=$(cut -d' ' -f1 "dist-offline/$lib.sha256")
           cat > notes.md <<EOF
-          CNViz $VERSION, built automatically from commit $GITHUB_SHA.
+          CNViz $VERSION, built automatically from commit $GITHUB_SHA. What's new: see CHANGELOG.md.
 
           - \`$file\`: the offline viewer, and the template for report files. **SHA-256:** \`$sum\`
           - \`cnviz_report.py\`: writes a report file for one case (Python 3.8+, standard library only).

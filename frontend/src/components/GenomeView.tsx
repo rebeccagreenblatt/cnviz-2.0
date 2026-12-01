@@ -933,7 +933,7 @@ export default function GenomeView({
           paper_bgcolor: "#fff",
         }}
         config={{
-          responsive: true, displayModeBar: true, scrollZoom: true,
+          responsive: true, displayModeBar: true, displaylogo: false, scrollZoom: true, // no Plotly logo link to plotly.com
           modeBarButtonsToRemove: ["select2d", "lasso2d"],
           doubleClick: "reset",
         }}
