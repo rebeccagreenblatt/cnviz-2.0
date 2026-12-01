@@ -108,10 +108,10 @@ def main():
     p.add_argument("--genes", help="genes to highlight, e.g. the genes your lab reports CNVs for (.csv or .txt; comma, tab or line separated)")
     p.add_argument("--name", help="case name shown in the report (default: the .cnr/.cns file name)")
     p.add_argument("--purity", type=float, help="tumor purity, percent (default 100)")
-    p.add_argument("--purity-already-applied", nargs="?", const=True, type=float, metavar="PCT",
+    p.add_argument("--purity-already-applied", nargs="?", const=True, type=float, metavar="PERCENT",
                    help="the log2 values are already corrected for tumor purity (requires the purity-adjusted .cnr; a .cns, "
                         "if given, must be adjusted too): the report shows this instead of an "
-                        "adjustable purity. PCT (optional) is the purity that was applied, shown in the report and used to adjust the run controls' reference range")
+                        "adjustable purity. PERCENT (optional) is the purity that was applied, shown in the report and used to adjust the run controls' reference range")
     p.add_argument("--ploidy", type=float, default=2, help="tumor ploidy (default 2)")
     p.add_argument("-o", "--output", required=True, help="report file to write (.html)")
     a = p.parse_args()
