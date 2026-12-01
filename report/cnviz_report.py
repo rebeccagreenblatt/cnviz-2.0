@@ -8,7 +8,7 @@ still allows only that reviewed code to run, and the report makes no network con
 Python 3.8+, standard library only.
 
 Example:
-    python3 cnviz_report.py --template cnviz-2.0.0.html --expect-sha256 <checksum from the release page> --build hg38 \\
+    python3 cnviz_report.py --template cnviz-2.1.0.html --expect-sha256 <checksum from the release page> --build hg38 \\
         --cnr S1.cnr --cns S1.cns --baf S1.vcf --variants S1.maf \\
         --controls run_controls/*.cns --genes cnv_reportable_genes.csv --name S1 -o S1_cnviz.html
 
@@ -94,7 +94,7 @@ def verify_template(path, expected_hex, checksum_path):
 
 def main():
     p = argparse.ArgumentParser(description="Write a CNViz report (HTML) for one case.")
-    p.add_argument("--template", required=True, help="released offline CNViz file, e.g. cnviz-2.0.0.html")
+    p.add_argument("--template", required=True, help="released offline CNViz file, e.g. cnviz-2.1.0.html")
     p.add_argument("--expect-sha256", metavar="HEX",
                    help="expected SHA-256 of the template, from the release page (recommended)")
     p.add_argument("--template-sha256", metavar="FILE",

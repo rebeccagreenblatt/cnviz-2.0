@@ -12,10 +12,11 @@ Requires Node 22.
 cd frontend
 npm ci --ignore-scripts
 npm run build:offline
+npm run build:library
 ```
 
-This writes `frontend/dist-offline/cnviz-<version>.html` and its `.sha256`. Built from the same release tag, the
-file is identical to the release, with the same checksum.
+This writes `frontend/dist-offline/cnviz-<version>.html` and `frontend/dist-library/cnviz-<version>.js`, each with
+its `.sha256`. Built from the same release tag, the files are identical to the release, with the same checksums.
 
 ## Developing CNViz
 
@@ -28,6 +29,7 @@ Requires Node 22 (see `frontend/.nvmrc`) and Python 3.8 or later. From `frontend
 | `npm test` | App tests |
 | `npm run build` | The cnviz.com website, in `dist/` |
 | `npm run build:offline` | The offline file, in `dist-offline/` |
+| `npm run build:library` | The JavaScript library, in `dist-library/` |
 
 Report script tests, from the repository root: `python3 -m unittest discover report`
 
@@ -39,6 +41,8 @@ Report script tests, from the repository root: `python3 -m unittest discover rep
 | `frontend/src/parsers.ts` | Reading `.cnr`, `.cns`, VCF, `.baf` and MAF files |
 | `frontend/src/compute.ts`, `purity.ts` | Gene means, the run-control band, purity/ploidy adjustment |
 | `frontend/scripts/inline-offline.mjs` | Turns the offline build into one self-contained HTML file |
+| `frontend/src/library.tsx`, `libraryInput.ts` | The JavaScript library (`CNViz.mount`) and its input (text or JSON rows) |
+| `frontend/scripts/notices.mjs` | License notices of the built-in open-source software, added to every build |
 | `frontend/scripts/build_reference.py` | Regenerates the bundled hg19/hg38 reference data |
 | `frontend/scripts/generate_demo_data.py` | Generates the synthetic demo case and controls |
 | `report/cnviz_report.py` | Writes a report file for one case |

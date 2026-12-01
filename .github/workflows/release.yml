@@ -1,8 +1,8 @@
 name: Release offline build
 
-# Runs only when a version tag is pushed (e.g. v2.0.0). Builds the offline single-file CNViz from that exact
-# commit, records its SHA-256 checksum, has GitHub sign a build-provenance record (verifiable with
-# `gh attestation verify`), and publishes a GitHub release with the file and checksum attached.
+# Runs only when a version tag is pushed (e.g. v2.1.0). Builds the offline single-file CNViz and the JavaScript
+# library from that exact commit, records their SHA-256 checksums, has GitHub sign a build-provenance record
+# (verifiable with `gh attestation verify`), and publishes a GitHub release with the files and checksums attached.
 #
 # Hardening: third-party actions are pinned to exact commits (version in the comment), dependency install
 # scripts are disabled, and the build job has read-only access. Only the publish job can write.
@@ -55,8 +55,12 @@ jobs:
         working-directory: frontend
         run: npm run build:offline
 
-      - name: Add the report script to the release files
-        run: cp report/cnviz_report.py frontend/dist-offline/
+      - name: Build the JavaScript library
+        working-directory: frontend
+        run: npm run build:library
+
+      - name: Add the report script and the library to the release files
+        run: cp report/cnviz_report.py frontend/dist-library/cnviz-*.js frontend/dist-library/cnviz-*.js.sha256 frontend/dist-offline/
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -81,13 +85,16 @@ jobs:
 
       - name: Confirm the file matches the checksum computed at build time
         working-directory: dist-offline
-        run: sha256sum -c "cnviz-$VERSION.html.sha256"
+        run: |
+          sha256sum -c "cnviz-$VERSION.html.sha256"
+          sha256sum -c "cnviz-$VERSION.js.sha256"
 
       - name: Sign build provenance
         uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
         with:
           subject-path: |
             dist-offline/cnviz-${{ env.VERSION }}.html
+            dist-offline/cnviz-${{ env.VERSION }}.js
             dist-offline/cnviz_report.py
 
       - name: Publish release
@@ -97,20 +104,25 @@ jobs:
         run: |
           file="cnviz-$VERSION.html"
           sum=$(cut -d' ' -f1 "dist-offline/$file.sha256")
+          lib="cnviz-$VERSION.js"
+          libsum=$(cut -d' ' -f1 "dist-offline/$lib.sha256")
           cat > notes.md <<EOF
           CNViz $VERSION, built automatically from commit $GITHUB_SHA.
 
           - \`$file\`: the offline viewer, and the template for report files. **SHA-256:** \`$sum\`
           - \`cnviz_report.py\`: writes a report file for one case (Python 3.8+, standard library only).
+          - \`$lib\`: the JavaScript library, to show CNViz inside your own web app (see the README). **SHA-256:** \`$libsum\`
 
           Verify the downloads:
           \`\`\`
-          shasum -a 256 $file
+          shasum -a 256 $file $lib
           gh attestation verify $file --repo $GITHUB_REPOSITORY
+          gh attestation verify $lib --repo $GITHUB_REPOSITORY
           gh attestation verify cnviz_report.py --repo $GITHUB_REPOSITORY
           \`\`\`
           Pin this checksum in report pipelines with \`cnviz_report.py --expect-sha256 $sum\`.
           EOF
           gh release create "$GITHUB_REF_NAME" \
             "dist-offline/$file" "dist-offline/$file.sha256" "dist-offline/cnviz_report.py" \
+            "dist-offline/$lib" "dist-offline/$lib.sha256" \
             --title "CNViz $VERSION" --notes-file notes.md

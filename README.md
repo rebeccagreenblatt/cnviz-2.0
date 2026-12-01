@@ -24,13 +24,13 @@ To be notified of new releases, click **Watch → Custom → Releases** at the t
 
 Requires Python 3.8 or later (nothing else to install).
 
-1. Download `cnviz-2.0.0.html` and `cnviz_report.py` from the latest release, and verify the HTML file
+1. Download `cnviz-2.1.0.html` and `cnviz_report.py` from the latest release, and verify the HTML file
    (see [Verifying a release](#verifying-a-release)).
 2. Run the script once per case. A full example:
 
    ```bash
    python3 cnviz_report.py \
-     --template      cnviz-2.0.0.html \
+     --template      cnviz-2.1.0.html \
      --expect-sha256 <the 64-character checksum shown on the release page> \
      --build         hg38 \
      --cnr           S1.cnr \
@@ -63,7 +63,7 @@ Requires Python 3.8 or later (nothing else to install).
 
 ## Offline viewer
 
-1. Download `cnviz-2.0.0.html` from the latest release and verify it
+1. Download `cnviz-2.1.0.html` from the latest release and verify it
    (see [Verifying a release](#verifying-a-release)).
 2. Put the file on a shared drive, read-only for users, or an internal web server (for example, if your browsers
    block opening HTML files from network drives).
@@ -142,9 +142,9 @@ these columns, and CNViz will display it the same way.
 
 Before installing a release, check that it's genuine:
 
-- **Checksum:** `shasum -a 256 cnviz-2.0.0.html` must match the checksum on the release page (the same for
+- **Checksum:** `shasum -a 256 cnviz-2.1.0.html` must match the checksum on the release page (the same for
   `cnviz-2.1.0.js` and its own checksum).
-- **Built by GitHub from this source:** `gh attestation verify cnviz-2.0.0.html --repo rebeccagreenblatt/cnviz-2.0`
+- **Built by GitHub from this source:** `gh attestation verify cnviz-2.1.0.html --repo rebeccagreenblatt/cnviz-2.0`
   (or `cnviz-2.1.0.js`) confirms GitHub's automated build produced this exact file from the published code.
 
 You can also build it from source yourself: see [BUILDING.md](BUILDING.md).
