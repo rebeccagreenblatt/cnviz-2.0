@@ -102,13 +102,13 @@ About page or file upload.
 |---|---|---|
 | `build` (required) | `--build` | `"hg19"` or `"hg38"` |
 | `cnr`, `cns` (at least one) | `--cnr`, `--cns` | text or rows |
-| `baf` | `--baf` | VCF text, or text or rows with MAF counts (t_ref_count, t_alt_count) or a baf column |
-| `variants` | `--variants` | MAF text or rows |
-| `controls` | `--controls` | a list, one entry (text or rows) per control |
-| `genes` | `--genes` | a list of gene names, or text |
-| `name` | `--name` | case name shown in the case bar |
-| `purity`, `ploidy` | `--purity`, `--ploidy` | number (default 100 and 2) |
-| `purityAlreadyApplied` | `--purity-already-applied` | `true`, or the purity that was applied, e.g. `60` |
+| `baf` (optional) | `--baf` | VCF text, or text or rows with MAF counts (t_ref_count, t_alt_count) or a baf column |
+| `variants` (optional) | `--variants` | MAF text or rows |
+| `controls` (optional) | `--controls` | a list, one entry (text or rows) per control |
+| `genes` (optional) | `--genes` | a list of gene names, or text |
+| `name` (optional) | `--name` | case name shown in the case bar |
+| `purity`, `ploidy` (optional) | `--purity`, `--ploidy` | number (default 100 and 2) |
+| `purityAlreadyApplied` (optional) | `--purity-already-applied` | `true`, or the purity that was applied, e.g. `60` |
 
 - **Data:** CNViz only shows what your app passes to it. It loads nothing itself and stores nothing.
 - **Your page's security settings:** if your app sets a Content-Security-Policy, CNViz needs `script-src 'unsafe-eval'`
