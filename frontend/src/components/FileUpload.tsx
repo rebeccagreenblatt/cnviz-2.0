@@ -1,10 +1,12 @@
 import { useRef, useState } from "react";
 import { loadDemoCase } from "../demoCase";
+import { readAppliedPurity } from "../embeddedCase";
 import { fileKind, parseCnr, parseCns, parseBafFile, parseSomaticMaf } from "../parsers";
 import type { Build, LoadedCase, Probe, Segment, SkippedRows, SomaticVariant, VcfVariant } from "../types";
 
 interface FileUploadProps {
-  onFilesLoaded: (data: LoadedCase) => void;
+  // purityAppliedPct: from "Purity already applied?" (the files are already corrected for purity)
+  onFilesLoaded: (data: LoadedCase, purityAppliedPct?: number) => void;
 }
 
 
@@ -24,6 +26,7 @@ export default function FileUpload({ onFilesLoaded }: FileUploadProps) {
   const [somaticFile, setSomaticFile] = useState<File | null>(null);
   const [mafConflict, setMafConflict] = useState<File[] | null>(null);
   const [variantConflict, setVariantConflict] = useState<File[] | null>(null);
+  const [appliedPurity, setAppliedPurity] = useState("");
 
   const hasFiles = cnrFile || cnsFile;
 
@@ -96,6 +99,15 @@ export default function FileUpload({ onFilesLoaded }: FileUploadProps) {
       setError("Please select at least a .cnr or .cns file.");
       return;
     }
+    const purityAppliedPct = readAppliedPurity(appliedPurity);
+    if (Number.isNaN(purityAppliedPct)) {
+      setError("Purity already applied: enter a percent from 1 to 100, or leave it blank.");
+      return;
+    }
+    if (purityAppliedPct !== null && !cnrFile) {
+      setError("Purity already applied: select the purity-adjusted .cnr file too.");
+      return;
+    }
 
     setLoading(true);
     setError(null);
@@ -111,7 +123,7 @@ export default function FileUpload({ onFilesLoaded }: FileUploadProps) {
 
       const caseId = (cnrFile?.name.replace(/\.cnr$/i, "") ??
         cnsFile?.name.replace(/\.cns$/i, ""))!;
-      onFilesLoaded({ caseId, build, probes, segments, variants, somaticVariants, skipped });
+      onFilesLoaded({ caseId, build, probes, segments, variants, somaticVariants, skipped }, purityAppliedPct ?? undefined);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to parse files");
     } finally {
@@ -247,6 +259,18 @@ export default function FileUpload({ onFilesLoaded }: FileUploadProps) {
           {fileRow("Variants (.maf)", somaticFile, ".maf,.gz", somaticOverrideRef, setSomaticFile, () => setSomaticFile(null))}
         </div>
       )}
+
+      <div className="upload-field">
+        <label>
+          Purity already applied? <span className="optional">(optional)</span>{" "}
+          <input className="control-input" type="text" inputMode="decimal" value={appliedPurity}
+            onChange={(e) => setAppliedPurity(e.target.value)} aria-label="Purity already applied (percent)" /> %
+        </label>
+        <p style={{ fontSize: "0.8rem", color: "#555", margin: "0.25rem 0" }}>
+          If your .cnr and .cns are already corrected for tumor purity, enter the purity that was used. CNViz will display
+          the data as is and will show this purity in place of the adjustable Purity setting.
+        </p>
+      </div>
 
       <button
         className="btn btn-primary"

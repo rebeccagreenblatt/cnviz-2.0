@@ -68,7 +68,9 @@ Requires Python 3.8 or later (nothing else to install).
    (see [Verifying a release](#verifying-a-release)).
 2. Put the file on a shared drive, read-only for users, or an internal web server (for example, if your browsers
    block opening HTML files from network drives).
-3. Users open it in Chrome, Edge or Firefox and load a case's files.
+3. Users open it in Chrome, Edge or Firefox and load a case's files. If the files are already corrected for tumor
+   purity, users enter that purity in **Purity already applied?** on the upload screen (the `.cnr` must be the
+   purity-adjusted one, as for reports).
 
 ## Showing CNViz in your own web app
 

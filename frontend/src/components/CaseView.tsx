@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
-import type { ReportInfo } from "../embeddedCase";
+import type { CaseSettings } from "../embeddedCase";
 import type { useCase } from "../useCase";
 import GeneSearch from "./GeneSearch";
 import GenomeView from "./GenomeView";
 
 interface CaseViewProps {
   current: ReturnType<typeof useCase>;
-  info: ReportInfo | null; // purity, ploidy and gene list that came with the case (reports, library)
+  info: CaseSettings | null; // purity, ploidy and gene list that came with the case
   allowUploads: boolean;
   actions?: ReactNode; // extra buttons in the case bar
 }

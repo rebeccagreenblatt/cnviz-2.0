@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { escapeHtml, hoverLines } from "./plotlyText";
-import { loadEmbeddedCase } from "./embeddedCase";
+import { loadEmbeddedCase, purityAppliedSettings, readAppliedPurity } from "./embeddedCase";
 
 describe("hover text from input files", () => {
   it("escapes markup so it shows as literal text, and the popup restores it", () => {
@@ -8,6 +8,19 @@ describe("hover text from input files", () => {
     const hover = `${escapeHtml(gene)}<br>chr1:100`;
     expect(hover).not.toContain("<b ");
     expect(hoverLines(hover)).toEqual([gene, "chr1:100"]);
+  });
+});
+
+describe("upload screen: purity already applied", () => {
+  it("reads the box: blank, a percent, or invalid", () => {
+    expect(readAppliedPurity("")).toBeNull();
+    expect(readAppliedPurity(" 60 ")).toBe(60);
+    expect(readAppliedPurity("59.6")).toBe(60);
+    for (const bad of ["0", "101", "0.6", "60%", "abc"]) expect(readAppliedPurity(bad)).toBeNaN();
+  });
+
+  it("gives the same settings as a report made with --purity-already-applied", () => {
+    expect(purityAppliedSettings(60)).toEqual({ purityPct: 100, purityNote: "Tumor purity: 60% (already applied to the data)", controlPurityPct: 60 });
   });
 });
 

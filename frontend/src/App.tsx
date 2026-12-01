@@ -5,7 +5,7 @@ import AboutPage from "./components/AboutPage";
 import CaseView from "./components/CaseView";
 import ForLabsPage from "./components/ForLabsPage";
 import { loadDemoCase } from "./demoCase";
-import { loadEmbeddedCase, readEmbeddedCase, type ReportInfo } from "./embeddedCase";
+import { loadEmbeddedCase, purityAppliedSettings, readEmbeddedCase, type CaseSettings, type ReportInfo } from "./embeddedCase";
 import { useCase } from "./useCase";
 import "./App.css";
 
@@ -20,6 +20,8 @@ function App() {
   const [page, setPage] = useState<"app" | "about" | "labs">(DEMO_ONLY && window.location.hash === "#about" ? "about" : "app");
   const [report, setReport] = useState<ReportInfo | null>(null); // set when this page is a CNViz report file
   const [reportError, setReportError] = useState<string | null>(EMBEDDED.error);
+  // Offline viewer: settings from the upload screen ("Purity already applied?")
+  const [uploadSettings, setUploadSettings] = useState<CaseSettings | null>(null);
 
   // Report files open straight to their embedded case
   useEffect(() => {
@@ -72,11 +74,14 @@ function App() {
       ) : !caseId ? (
         DEMO_ONLY || EMBEDDED.case || EMBEDDED.error
           ? (reportError ? null : <p className="case-summary">{DEMO_ONLY ? "Loading demo case…" : "Opening report…"}</p>)
-          : <FileUpload onFilesLoaded={handleFilesLoaded} />
+          : <FileUpload onFilesLoaded={(data, purityAppliedPct) => {
+              setUploadSettings(purityAppliedPct === undefined ? null : purityAppliedSettings(purityAppliedPct));
+              handleFilesLoaded(data);
+            }} />
       ) : (
         <CaseView
           current={current}
-          info={report}
+          info={report ?? uploadSettings}
           allowUploads={!DEMO_ONLY && !report}
           actions={!report && !DEMO_ONLY && <button className="btn" onClick={resetCase}>Load New Case</button>}
         />

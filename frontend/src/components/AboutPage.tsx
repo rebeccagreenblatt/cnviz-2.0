@@ -109,7 +109,8 @@ export default function AboutPage({ onBack }: AboutPageProps) {
             If you have already applied purity/ploidy correction
             via <code>cnvkit.py call</code>, leave these settings at their defaults in CNViz
             (ploidy = 2, purity = 100%) to avoid double correction. In reports, if only purity was
-            corrected, use <code>--purity-already-applied</code> with the purity-adjusted .cnr (and .cns).
+            corrected, use <code>--purity-already-applied</code> with the purity-adjusted .cnr (and .cns); in the
+            offline viewer, enter that purity in "Purity already applied?" on the upload screen.
           </p>
 
           <h4>B-Allele Frequency</h4>
@@ -136,7 +137,7 @@ export default function AboutPage({ onBack }: AboutPageProps) {
             as a band behind the sample's copy number data. This helps distinguish real copy number aberrations from
             recurrent probe or region bias. CNViz finds the minimal non-overlapping segments across all control files,
             then calculates the mean ± 1.96 SD of log2 ratios per segment: the range about 95% of normal samples fall
-            in (a 95% reference range). The band adjusts for purity like the sample, but not for ploidy. If a report says purity was already applied to the data, the band is adjusted to the purity shown, or not adjusted if no purity is shown. Where only one
+            in (a 95% reference range). The band adjusts for purity like the sample, but not for ploidy. If purity was already applied to the data (shown in place of the Purity setting), the band is adjusted to the purity shown, or not adjusted if no purity is shown. Where only one
             control covers a region, only its mean line is shown. This feature can also be used to compare a tumor to its matched germline sample: with a single control, CNViz shows that sample’s log2 values as a line instead of a 95% reference range.
           </p>
 
