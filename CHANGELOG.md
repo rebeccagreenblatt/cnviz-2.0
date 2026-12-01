@@ -11,5 +11,5 @@
 - **License notices:** the offline file, report files, library and website now include the license notices of
   plotly.js and React, as their licenses require.
 - **Pop-ups** open at the click position even inside apps that move or scale CNViz's container.
-- **Demo case:** homozygous SNPs on every chromosome, as in real allele-frequency data.
+- **Demo case** now includes homozygous SNPs.
 - **cnviz.com/#about** opens the About page directly.
